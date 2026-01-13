@@ -38,6 +38,25 @@ def read_root() -> dict:
     return {"status": "ok", "message": "HR AI Workflow Automation Agent running"}
 
 
+@app.get("/debug-ui", tags=["Debug"], include_in_schema=False)
+def debug_ui() -> dict:
+    """Return information about frontend HTML paths to debug deployment issues."""
+
+    login_path = BASE_DIR / "frontend" / "login.html"
+    index_path = BASE_DIR / "frontend" / "index.html"
+    applicant_path = BASE_DIR / "frontend" / "job_application.html"
+
+    return {
+        "base_dir": str(BASE_DIR),
+        "login_path": str(login_path),
+        "login_exists": login_path.exists(),
+        "index_path": str(index_path),
+        "index_exists": index_path.exists(),
+        "applicant_path": str(applicant_path),
+        "applicant_exists": applicant_path.exists(),
+    }
+
+
 @app.get("/ui", tags=["UI"], include_in_schema=False)
 def get_ui(request: Request) -> FileResponse:
     """Serve the post-login choice page or the login page.
