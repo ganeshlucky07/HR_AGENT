@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Choose Portal – HR AI Workflow Automation</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Orbitron:wght@500;700&display=swap');
+
+    :root {
+      --bg: #020617;
+      --card: #020617;
+      --card-inner: #020617;
+      --accent: #22c55e;
+      --accent-soft: #bbf7d0;
+      --border: rgba(148, 163, 184, 0.4);
+      --text-muted: #9ca3af;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #020617 0, #020617 35%, #000 100%);
+      font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #e5e7eb;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: -20%;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      opacity: 0.9;
+      z-index: 0;
+    }
+
+    body::before {
+      background:
+        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.4), transparent 55%),
+        radial-gradient(circle at 85% 100%, rgba(34, 197, 94, 0.35), transparent 55%);
+    }
+
+    body::after {
+      background:
+        radial-gradient(circle at 80% 10%, rgba(129, 140, 248, 0.38), transparent 55%),
+        radial-gradient(circle at 20% 100%, rgba(45, 212, 191, 0.32), transparent 55%);
+      filter: blur(2px);
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 1220px;
+      padding: 2.8rem 3rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card {
+      border-radius: 1.6rem;
+      background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.95), #020617 55%, #000 100%);
+      box-shadow: 0 38px 120px rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(15, 23, 42, 0.95);
+      padding: 0.45rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: 1px solid transparent;
+      border-image: linear-gradient(120deg, rgba(56, 189, 248, 0.7), rgba(34, 197, 94, 0.8), rgba(251, 191, 36, 0.7)) 1;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .card-inner {
+      border-radius: 1.25rem;
+      background: radial-gradient(circle at top left, #020617, #020617 55%, #020617);
+      padding: 1.6rem 1.8rem 1.9rem;
+      border: 1px solid rgba(31, 41, 55, 0.95);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+      gap: 1rem;
+    }
+
+    .title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-family: 'Orbitron', 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-image: linear-gradient(120deg, #38bdf8, #22c55e, #eab308, #38bdf8);
+      background-size: 260% 260%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 14px rgba(56, 189, 248, 0.9);
+      animation: portalTitleGlow 3.2s ease-in-out infinite;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 0.45rem;
+      max-width: 520px;
+    }
+
+    @keyframes portalTitleGlow {
+      0% {
+        background-position: 0% 50%;
+        text-shadow: 0 0 12px rgba(37, 99, 235, 0.9);
+      }
+      50% {
+        background-position: 100% 50%;
+        text-shadow: 0 0 14px rgba(34, 197, 94, 0.9);
+      }
+      100% {
+        background-position: 0% 50%;
+        text-shadow: 0 0 12px rgba(234, 179, 8, 0.9);
+      }
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.2rem;
+      margin-top: 0.9rem;
+    }
+
+    .choice {
+      border-radius: 1.1rem;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      padding: 1.2rem 1.3rem 1.25rem;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      min-height: 165px;
+      box-shadow: 0 20px 55px rgba(15, 23, 42, 0.9);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    #choice-posting {
+      background: radial-gradient(circle at top left, rgba(34, 197, 94, 0.2), rgba(15, 23, 42, 0.96));
+    }
+
+    #choice-application {
+      background: radial-gradient(circle at top left, rgba(59, 130, 246, 0.22), rgba(15, 23, 42, 0.96));
+    }
+
+    .choice::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      pointer-events: none;
+    }
+
+    .choice:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 28px 70px rgba(15, 23, 42, 1);
+      border-color: rgba(34, 197, 94, 0.8);
+    }
+
+    #choice-application:hover {
+      border-color: rgba(59, 130, 246, 0.85);
+    }
+
+    .choice-label {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .choice-desc {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 0.18rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      margin-top: 0.6rem;
+      color: #e5e7eb;
+      background: linear-gradient(120deg, rgba(34, 197, 94, 0.25), rgba(59, 130, 246, 0.35));
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .top-bar-link {
+      font-size: 0.78rem;
+      color: var(--accent-soft);
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.9);
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 640px) {
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="card">
+      <div class="card-inner">
+        <header class="header">
+          <div>
+            <div class="title">Choose how you want to continue</div>
+            <div class="subtitle">
+              Select <strong>Job Posting</strong> if you are HR, or <strong>Job Application</strong> if you are looking for a job.
+            </div>
+          </div>
+          <button class="top-bar-link" id="back-to-login">Back to login</button>
+        </header>
+
+        <div class="choices">
+          <article class="choice" id="choice-application">
+            <div class="choice-label">For Job Application (Candidate)</div>
+            <div class="choice-desc">
+              View open job postings created by HRs and browse details for each role.
+            </div>
+            <div class="badge">View open roles</div>
+          </article>
+
+          <article class="choice" id="choice-posting">
+            <div class="choice-label">For Job Posting (HR)</div>
+            <div class="choice-desc">
+              Go to the full HR dashboard to create and manage job postings, resumes, interviews, and emails.
+            </div>
+            <div class="badge">HR dashboard</div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const postingBtn = document.getElementById('choice-posting');
+    const applicationBtn = document.getElementById('choice-application');
+    const backToLoginBtn = document.getElementById('back-to-login');
+
+    if (postingBtn) {
+      postingBtn.addEventListener('click', () => {
+        window.location.href = '/ui/posting';
+      });
+    }
+
+    if (applicationBtn) {
+      applicationBtn.addEventListener('click', () => {
+        window.location.href = '/ui/applicant';
+      });
+    }
+
+    if (backToLoginBtn) {
+      backToLoginBtn.addEventListener('click', () => {
+        window.location.href = '/login';
+      });
+    }
+  </script>
+</body>
+</html>

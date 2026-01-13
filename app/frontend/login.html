@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Login – HR AI Workflow Automation Agent</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Orbitron:wght@500;700&display=swap');
+
+    :root {
+      --bg-app: #020617;
+      --card: #020617;
+      --card-inner: #0b1120;
+      --accent: #22c55e;
+      --accent-soft: #bbf7d0;
+      --border: rgba(148, 163, 184, 0.4);
+      --text-muted: #9ca3af;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #020617 0, #020617 35%, #000 100%);
+      font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #e5e7eb;
+      transition: background 0.6s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: -20%;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      opacity: 0.9;
+      z-index: 0;
+    }
+
+    body::before {
+      background:
+        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.42), transparent 55%),
+        radial-gradient(circle at 85% 100%, rgba(34, 197, 94, 0.35), transparent 55%);
+    }
+
+    body::after {
+      background:
+        radial-gradient(circle at 80% 10%, rgba(129, 140, 248, 0.4), transparent 55%),
+        radial-gradient(circle at 20% 100%, rgba(45, 212, 191, 0.34), transparent 55%);
+      filter: blur(2px);
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 900px;
+      padding: 1.5rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 1.75rem;
+      align-items: stretch;
+      position: relative;
+      z-index: 1;
+    }
+
+    .lamp-panel {
+      border-radius: 1.4rem;
+      background: transparent;
+      box-shadow: none;
+      border: none;
+      padding: 1.4rem 0 1.6rem;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    .lamp-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .lamp-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      max-width: 20rem;
+    }
+
+    .lamp-graphic {
+      position: relative;
+      height: 300px;
+      max-width: 320px;
+      margin: 0.25rem auto 0;
+    }
+
+    .lamp-graphic::before {
+      content: '';
+      position: absolute;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 180px;
+      height: 26px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 50% 0, rgba(15, 23, 42, 0.9), transparent 70%);
+      opacity: 0.8;
+      filter: blur(2px);
+      pointer-events: none;
+    }
+
+    .lamp-stand {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      width: 10px;
+      height: 170px;
+      transform: translateX(-50%);
+      background: linear-gradient(to bottom, #22c55e, #0f172a);
+      border-radius: 999px;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.4);
+    }
+
+    .lamp-base {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 150px;
+      height: 26px;
+      border-radius: 999px;
+      background: radial-gradient(circle at top, #111827, #020617 70%);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
+    }
+
+    .lamp-head {
+      position: absolute;
+      bottom: 172px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 140px;
+      height: 90px;
+      border-radius: 140px 140px 52px 52px;
+      background: radial-gradient(circle at 30% 0, #020617, #020617 40%, #020617 70%);
+      border: 1px solid rgba(15, 23, 42, 0.9);
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 8px;
+    }
+
+    .lamp-bulb {
+      position: relative;
+      width: 60px;
+      height: 44px;
+      border-radius: 999px 999px 80px 80px;
+      background: radial-gradient(circle at 50% 0, #111827, #020617 80%);
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.9);
+    }
+
+    .lamp-eyes {
+      position: absolute;
+      top: 46%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lamp-eye {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #020617;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.9);
+    }
+
+    .lamp-glow {
+      position: absolute;
+      bottom: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 320px;
+      height: 230px;
+      border-radius: 50% 50% 0 0;
+      background: radial-gradient(circle at 50% 0, rgba(250, 250, 210, 0.12), transparent 72%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+      filter: blur(1.2px);
+    }
+
+    .lamp-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+    }
+
+    .auth-card {
+      border-radius: 1.6rem;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.2), transparent 55%),
+        radial-gradient(circle at 100% 100%, rgba(129, 140, 248, 0.2), transparent 55%),
+        radial-gradient(circle at top left, rgba(15, 23, 42, 0.98), #020617 55%, #000 100%);
+      box-shadow: 0 38px 110px rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(15, 23, 42, 0.96);
+      padding: 0.45rem;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: 1px solid transparent;
+      border-image: linear-gradient(120deg, rgba(56, 189, 248, 0.85), rgba(34, 197, 94, 0.9), rgba(250, 204, 21, 0.85)) 1;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .auth-inner {
+      border-radius: 1.25rem;
+      background: radial-gradient(circle at top left, #020617, #020617 55%, #020617);
+      padding: 1.35rem 1.45rem 1.6rem;
+      border: 1px solid rgba(31, 41, 55, 0.96);
+    }
+
+    .auth-header {
+      margin-bottom: 0.9rem;
+    }
+
+    .auth-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-family: 'Orbitron', 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-image: linear-gradient(120deg, #38bdf8, #22c55e, #eab308, #38bdf8);
+      background-size: 240% 240%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.9);
+      animation: loginTitleGlow 3s ease-in-out infinite;
+    }
+
+    .auth-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .tabs {
+      display: inline-flex;
+      border-radius: 999px;
+      padding: 0.15rem;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      margin-bottom: 1rem;
+    }
+
+    .tab {
+      border: none;
+      background: transparent;
+      color: #9ca3af;
+      font-size: 0.8rem;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: linear-gradient(120deg, var(--accent), #16a34a);
+      color: #022c22;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(34, 197, 94, 0.7);
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-top: 0.4rem;
+    }
+
+    label {
+      font-size: 0.78rem;
+      color: #e5e7eb;
+    }
+
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: 0.45rem 0.6rem;
+      border-radius: 0.55rem;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 0.84rem;
+      outline: none;
+    }
+
+    input[type="email"]::placeholder,
+    input[type="password"]::placeholder {
+      color: #6b7280;
+    }
+
+    .password-field {
+      position: relative;
+    }
+
+    .password-input {
+      padding-right: 2.3rem;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 0.4rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.65);
+      background: radial-gradient(circle at 30% 20%, rgba(248, 250, 252, 0.96), rgba(30, 64, 175, 0.88));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      outline: none;
+    }
+
+    .password-toggle-icon {
+      position: relative;
+      width: 18px;
+      height: 11px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f9fafb, #d1d5db);
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.95);
+      overflow: hidden;
+    }
+
+    .password-toggle-icon::before,
+    .password-toggle-icon::after {
+      content: "";
+      position: absolute;
+      inset: 1px 2px;
+      border-radius: inherit;
+      border: 2px solid transparent;
+    }
+
+    .password-toggle-icon::before {
+      border-left-color: rgba(15, 23, 42, 0.98);
+      border-top-color: rgba(15, 23, 42, 0.9);
+      transform: rotate(22deg);
+    }
+
+    .password-toggle-icon::after {
+      border-right-color: rgba(15, 23, 42, 0.98);
+      border-bottom-color: rgba(15, 23, 42, 0.9);
+      transform: rotate(-22deg);
+    }
+
+    .password-toggle.is-visible .password-toggle-icon {
+      background: linear-gradient(135deg, #f9fafb, #e5e7eb);
+      box-shadow: inset 0 0 0 1px rgba(22, 163, 74, 0.95);
+    }
+
+    .password-toggle.is-visible .password-toggle-icon::before {
+      border-left-color: rgba(22, 163, 74, 0.98);
+      border-top-color: rgba(22, 163, 74, 0.9);
+    }
+
+    .password-toggle.is-visible .password-toggle-icon::after {
+      border-right-color: rgba(22, 163, 74, 0.98);
+      border-bottom-color: rgba(22, 163, 74, 0.9);
+    }
+
+    .hint {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 0.1rem;
+    }
+
+    .button {
+      margin-top: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      border-radius: 0.7rem;
+      border: none;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: linear-gradient(120deg, var(--accent), #16a34a);
+      color: #052e16;
+      box-shadow: 0 16px 40px rgba(22, 163, 74, 0.75);
+    }
+
+    .button.secondary {
+      background: transparent;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      color: #e5e7eb;
+      box-shadow: none;
+    }
+
+    .actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      margin-top: 0.4rem;
+    }
+
+    .link-button {
+      border: none;
+      background: transparent;
+      color: var(--accent-soft);
+      font-size: 0.76rem;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+    }
+
+    .error {
+      margin-top: 0.4rem;
+      padding: 0.35rem 0.55rem;
+      border-radius: 0.55rem;
+      border: 1px solid rgba(248, 113, 113, 0.7);
+      background: rgba(127, 29, 29, 0.75);
+      color: #fecaca;
+      font-size: 0.76rem;
+    }
+
+    .success {
+      margin-top: 0.4rem;
+      padding: 0.35rem 0.55rem;
+      border-radius: 0.55rem;
+      border: 1px solid rgba(34, 197, 94, 0.7);
+      background: rgba(22, 101, 52, 0.75);
+      color: #bbf7d0;
+      font-size: 0.76rem;
+    }
+
+    .forgot-section {
+      margin-top: 0.8rem;
+      border-top: 1px solid rgba(31, 41, 55, 0.9);
+      padding-top: 0.7rem;
+      display: none;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .forgot-section.visible {
+      display: flex;
+    }
+
+    .forgot-title {
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    body.login-ready .auth-card {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    body.login-ready .lamp-glow {
+      opacity: 1;
+    }
+
+    body.login-ready .lamp-bulb {
+      background: radial-gradient(circle at 50% 0, #fef9c3, #facc15 70%);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.9), 0 0 40px rgba(250, 250, 210, 0.7);
+    }
+
+    body.login-ready .lamp-head {
+      background: radial-gradient(circle at 30% 0, #111827, #020617 70%);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.9);
+    }
+
+    body.lamp-happy .lamp-bulb {
+      box-shadow: 0 0 24px rgba(250, 204, 21, 1), 0 0 52px rgba(250, 250, 210, 0.95);
+    }
+
+    body.lamp-happy .lamp-bulb::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      width: 22px;
+      height: 11px;
+      border-radius: 0 0 999px 999px;
+      border-bottom: 2px solid #020617;
+      transform: translateX(-50%) rotate(var(--lamp-mouth-tilt, 0deg));
+      transform-origin: center;
+    }
+
+    @keyframes lamp-head-no {
+      0% {
+        transform: translateX(-50%) rotate(0deg);
+      }
+      20% {
+        transform: translateX(-50%) rotate(-10deg);
+      }
+      40% {
+        transform: translateX(-50%) rotate(10deg);
+      }
+      60% {
+        transform: translateX(-50%) rotate(-7deg);
+      }
+      80% {
+        transform: translateX(-50%) rotate(7deg);
+      }
+      100% {
+        transform: translateX(-50%) rotate(0deg);
+      }
+    }
+
+    body.lamp-error .lamp-head {
+      animation: lamp-head-no 0.55s ease-in-out;
+    }
+
+    body.lamp-error .lamp-bulb::after {
+      content: '';
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      width: 22px;
+      height: 11px;
+      border-radius: 999px 999px 0 0;
+      border-top: 2px solid #020617;
+      transform: translateX(-50%) rotate(var(--lamp-mouth-tilt, 0deg));
+      transform-origin: center;
+    }
+
+    @keyframes lamp-eye-blink {
+      /* Fast single blink near the start, then a long open pause */
+      0%,
+      6%,
+      100% {
+        transform: scaleY(1);
+      }
+      3% {
+        transform: scaleY(0.15);
+      }
+    }
+
+    body.login-ready .lamp-eye {
+      /* ~0.15s blink inside a ~2.5s cycle gives ~2s+ open pause */
+      animation: lamp-eye-blink 2.5s ease-in-out 0.1s infinite;
+      transform-origin: center;
+    }
+
+    body.login-ready {
+      background: radial-gradient(circle at top, #1f2937 0, #020617 45%, #000 100%);
+    }
+
+    @media (max-width: 800px) {
+      .shell {
+        max-width: 100%;
+        padding: 1.25rem;
+        display: block;
+      }
+
+      .lamp-panel {
+        margin-bottom: 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="lamp-panel" id="lamp-panel">
+      <div class="lamp-graphic">
+        <div class="lamp-glow"></div>
+        <div class="lamp-stand"></div>
+        <div class="lamp-base"></div>
+        <div class="lamp-head">
+          <div class="lamp-bulb">
+            <div class="lamp-eyes">
+              <span class="lamp-eye"></span>
+              <span class="lamp-eye"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="auth-card">
+      <div class="auth-inner">
+        <header class="auth-header">
+          <div class="auth-title">Welcome back</div>
+          <div class="auth-subtitle">Use your Gmail address to sign up or log in.</div>
+        </header>
+
+        <div class="tabs">
+          <button type="button" class="tab active" id="tab-login">Login</button>
+          <button type="button" class="tab" id="tab-signup">Sign up</button>
+        </div>
+
+        <form id="login-form">
+          <label for="login-email">Gmail address</label>
+          <input id="login-email" type="email" placeholder="you@gmail.com" required />
+          <div class="hint">Only Gmail addresses are allowed (example@gmail.com).</div>
+
+          <label for="login-password">Password</label>
+          <div class="password-field">
+            <input id="login-password" class="password-input" type="password" placeholder="Your password" required />
+            <button
+              type="button"
+              class="password-toggle"
+              data-target="login-password"
+              aria-label="Toggle password visibility"
+            >
+              <span class="password-toggle-icon"></span>
+            </button>
+          </div>
+
+          <div class="actions-row">
+            <button type="submit" class="button">Login</button>
+            <button type="button" class="link-button" id="show-forgot">Forgot password?</button>
+          </div>
+
+          <div id="login-message"></div>
+        </form>
+
+        <form id="signup-form" style="display:none;">
+          <label for="signup-email">Gmail address</label>
+          <input id="signup-email" type="email" placeholder="you@gmail.com" required />
+          <div class="hint">Use your Gmail (example@gmail.com) to create an account.</div>
+
+          <label for="signup-password">Password</label>
+          <div class="password-field">
+            <input
+              id="signup-password"
+              class="password-input"
+              type="password"
+              placeholder="Create a strong password"
+              required
+            />
+            <button
+              type="button"
+              class="password-toggle"
+              data-target="signup-password"
+              aria-label="Toggle password visibility"
+            >
+              <span class="password-toggle-icon"></span>
+            </button>
+          </div>
+
+          <button type="submit" class="button">Create account</button>
+          <div id="signup-message"></div>
+        </form>
+
+        <div class="forgot-section" id="forgot-section">
+          <div class="forgot-title">Reset your password</div>
+          <div class="hint">First, request a reset link, then choose a new password.</div>
+
+          <label for="forgot-email">Gmail address</label>
+          <input id="forgot-email" type="email" placeholder="you@gmail.com" />
+
+          <button type="button" class="button secondary" id="forgot-request">Send reset link</button>
+
+          <label for="forgot-new-password">New password</label>
+          <div class="password-field">
+            <input
+              id="forgot-new-password"
+              class="password-input"
+              type="password"
+              placeholder="New password"
+            />
+            <button
+              type="button"
+              class="password-toggle"
+              data-target="forgot-new-password"
+              aria-label="Toggle password visibility"
+            >
+              <span class="password-toggle-icon"></span>
+            </button>
+          </div>
+
+          <button type="button" class="button" id="forgot-confirm">Set new password & sign in</button>
+
+          <div id="forgot-message"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const lampPanel = document.getElementById('lamp-panel');
+    const lampGraphic = document.querySelector('.lamp-graphic');
+    const lampEyes = document.querySelector('.lamp-eyes');
+    const tabLogin = document.getElementById('tab-login');
+    const tabSignup = document.getElementById('tab-signup');
+    const loginForm = document.getElementById('login-form');
+    const signupForm = document.getElementById('signup-form');
+    const loginMessage = document.getElementById('login-message');
+    const signupMessage = document.getElementById('signup-message');
+    const forgotSection = document.getElementById('forgot-section');
+    const showForgotBtn = document.getElementById('show-forgot');
+    const forgotEmail = document.getElementById('forgot-email');
+    const forgotNewPassword = document.getElementById('forgot-new-password');
+    const forgotRequestBtn = document.getElementById('forgot-request');
+    const forgotConfirmBtn = document.getElementById('forgot-confirm');
+    const forgotMessage = document.getElementById('forgot-message');
+
+    const passwordToggleButtons = document.querySelectorAll('.password-toggle');
+
+    passwordToggleButtons.forEach((btn) => {
+      const targetId = btn.getAttribute('data-target');
+      const input = targetId ? document.getElementById(targetId) : null;
+      if (!input) return;
+
+      btn.addEventListener('click', () => {
+        const isVisible = input.type === 'text';
+        input.type = isVisible ? 'password' : 'text';
+        btn.classList.toggle('is-visible', !isVisible);
+      });
+    });
+
+    if (lampGraphic && lampEyes) {
+      window.addEventListener('mousemove', (e) => {
+        const rect = lampGraphic.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+
+        const dx = e.clientX - cx;
+        const dy = e.clientY - cy;
+
+        const maxOffset = 6; // pixels
+        const normX = Math.max(-1, Math.min(1, dx / (rect.width / 2)));
+        const normY = Math.max(-1, Math.min(1, dy / (rect.height / 2)));
+
+        const offsetX = normX * maxOffset;
+        const offsetY = normY * maxOffset;
+
+        lampEyes.style.transform = `translate(-50%, -50%) translate(${offsetX}px, ${offsetY}px)`;
+
+        // Also tilt the mouth slightly toward the cursor direction.
+        const maxTiltDeg = 10;
+        const tilt = normX * maxTiltDeg;
+        document.body.style.setProperty('--lamp-mouth-tilt', `${tilt}deg`);
+      });
+    }
+
+    if (lampPanel) {
+      lampPanel.addEventListener('click', () => {
+        const bodyEl = document.body;
+        if (bodyEl.classList.contains('login-ready')) {
+          bodyEl.classList.remove('login-ready');
+        } else {
+          bodyEl.classList.add('login-ready');
+          const loginEmailInput = document.getElementById('login-email');
+          if (loginEmailInput) {
+            loginEmailInput.focus();
+          }
+        }
+      });
+    }
+
+    let lastResetToken = null;
+    let lastResetEmail = null;
+
+    function setMessage(el, text, isError) {
+      if (!el) return;
+
+      const bodyEl = document.body;
+      if (el === loginMessage) {
+        bodyEl.classList.remove('lamp-error', 'lamp-happy');
+      }
+
+      if (!text) {
+        el.textContent = '';
+        el.className = '';
+        return;
+      }
+
+      el.textContent = text;
+      el.className = isError ? 'error' : 'success';
+
+      if (el === loginMessage) {
+        if (isError) {
+          bodyEl.classList.add('lamp-error');
+          // Clear error class after the shake animation so it can trigger again next time.
+          setTimeout(() => {
+            bodyEl.classList.remove('lamp-error');
+          }, 600);
+        } else {
+          bodyEl.classList.add('lamp-happy');
+        }
+      }
+    }
+
+    function switchTab(tab) {
+      if (tab === 'login') {
+        tabLogin.classList.add('active');
+        tabSignup.classList.remove('active');
+        loginForm.style.display = '';
+        signupForm.style.display = 'none';
+      } else {
+        tabSignup.classList.add('active');
+        tabLogin.classList.remove('active');
+        loginForm.style.display = 'none';
+        signupForm.style.display = '';
+      }
+      setMessage(loginMessage, '', false);
+      setMessage(signupMessage, '', false);
+      setMessage(forgotMessage, '', false);
+    }
+
+    tabLogin.addEventListener('click', () => switchTab('login'));
+    tabSignup.addEventListener('click', () => switchTab('signup'));
+
+    showForgotBtn.addEventListener('click', () => {
+      forgotSection.classList.toggle('visible');
+      setMessage(forgotMessage, '', false);
+    });
+
+    async function handleLogin(email, password, msgEl) {
+      try {
+        const res = await fetch('/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setMessage(msgEl, data.detail || 'Login failed', true);
+          return;
+        }
+        setMessage(msgEl, 'Login successful. Redirecting…', false);
+        window.location.href = '/ui';
+      } catch (err) {
+        setMessage(msgEl, 'Network error while logging in.', true);
+      }
+    }
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value.trim();
+      if (!email || !password) return;
+      handleLogin(email, password, loginMessage);
+    });
+
+    signupForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('signup-email').value.trim();
+      const password = document.getElementById('signup-password').value.trim();
+      if (!email || !password) return;
+
+      try {
+        const res = await fetch('/auth/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setMessage(signupMessage, data.detail || 'Signup failed', true);
+          return;
+        }
+        setMessage(
+          signupMessage,
+          'Account created. Please log in with your new email and password.',
+          false,
+        );
+
+        const loginEmailInput = document.getElementById('login-email');
+        if (loginEmailInput) {
+          loginEmailInput.value = email;
+        }
+
+        const signupPasswordInput = document.getElementById('signup-password');
+        if (signupPasswordInput) {
+          signupPasswordInput.value = '';
+        }
+
+        switchTab('login');
+      } catch (err) {
+        setMessage(signupMessage, 'Network error while signing up.', true);
+      }
+    });
+
+    forgotRequestBtn.addEventListener('click', async () => {
+      const email = (forgotEmail.value || '').trim();
+      if (!email) {
+        setMessage(forgotMessage, 'Enter your Gmail address first.', true);
+        return;
+      }
+      try {
+        const res = await fetch('/auth/forgot-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email }),
+        });
+        const data = await res.json();
+        lastResetToken = data.reset_token || null;
+        lastResetEmail = email;
+        setMessage(
+          forgotMessage,
+          'Reset link generated (demo mode). Now choose a new password below.',
+          false,
+        );
+      } catch (err) {
+        setMessage(forgotMessage, 'Could not request reset link.', true);
+      }
+    });
+
+    forgotConfirmBtn.addEventListener('click', async () => {
+      const newPassword = (forgotNewPassword.value || '').trim();
+      if (!lastResetToken || !lastResetEmail) {
+        setMessage(forgotMessage, 'First click "Send reset link".', true);
+        return;
+      }
+      if (!newPassword) {
+        setMessage(forgotMessage, 'Enter a new password.', true);
+        return;
+      }
+      try {
+        const res = await fetch('/auth/reset-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: lastResetEmail,
+            token: lastResetToken,
+            new_password: newPassword,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setMessage(forgotMessage, data.detail || 'Reset failed.', true);
+          return;
+        }
+        setMessage(forgotMessage, 'Password reset successful. Signing you in…', false);
+        // Auto-login after reset
+        await handleLogin(lastResetEmail, newPassword, forgotMessage);
+      } catch (err) {
+        setMessage(forgotMessage, 'Could not reset password.', true);
+      }
+    });
+  </script>
+</body>
+</html>

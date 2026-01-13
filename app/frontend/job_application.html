@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Job Openings – HR AI Workflow Automation</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Orbitron:wght@500;700&display=swap');
+
+    :root {
+      --bg: #020617;
+      --card: #020617;
+      --accent: #22c55e;
+      --accent-blue: #38bdf8;
+      --border: rgba(148, 163, 184, 0.4);
+      --text-muted: #9ca3af;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #020617 0, #020617 35%, #000 100%);
+      font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #e5e7eb;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      position: relative;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: -20%;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      opacity: 0.9;
+      z-index: 0;
+    }
+
+    body::before {
+      background:
+        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.4), transparent 55%),
+        radial-gradient(circle at 85% 100%, rgba(34, 197, 94, 0.35), transparent 55%);
+    }
+
+    body::after {
+      background:
+        radial-gradient(circle at 80% 10%, rgba(129, 140, 248, 0.38), transparent 55%),
+        radial-gradient(circle at 20% 100%, rgba(45, 212, 191, 0.32), transparent 55%);
+      filter: blur(2px);
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 1180px;
+      padding: 2.2rem 2.4rem 2.6rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .frame {
+      border-radius: 1.6rem;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.26), transparent 55%),
+        radial-gradient(circle at 100% 100%, rgba(147, 51, 234, 0.22), transparent 55%),
+        radial-gradient(circle at top left, rgba(15, 23, 42, 0.98), #020617 55%, #000 100%);
+      box-shadow: 0 40px 120px rgba(15, 23, 42, 0.98);
+      border: 1px solid rgba(15, 23, 42, 0.96);
+      padding: 0.45rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .frame::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: 1px solid transparent;
+      border-image: linear-gradient(120deg, rgba(56, 189, 248, 0.85), rgba(129, 140, 248, 0.9), rgba(236, 72, 153, 0.85)) 1;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .frame-inner {
+      border-radius: 1.25rem;
+      background: radial-gradient(circle at top left, #020617, #020617 55%, #020617);
+      border: 1px solid rgba(31, 41, 55, 0.96);
+      padding: 1.6rem 1.7rem 1.9rem;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .top-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-family: 'Orbitron', 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-image: linear-gradient(120deg, #38bdf8, #22c55e, #eab308, #38bdf8);
+      background-size: 240% 240%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.9);
+      animation: candidateTitleGlow 3.2s ease-in-out infinite;
+    }
+
+    .top-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .link-btn {
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+      border-radius: 999px;
+      padding: 0.32rem 0.85rem;
+      font-size: 0.78rem;
+      cursor: pointer;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .link-btn.primary {
+      background: linear-gradient(120deg, var(--accent), #16a34a);
+      border-color: transparent;
+      color: #052e16;
+    }
+
+    .job-search-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.25rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.85);
+      background:
+        radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.25), transparent 55%),
+        radial-gradient(circle at 100% 100%, rgba(59, 130, 246, 0.25), transparent 55%),
+        rgba(15, 23, 42, 0.98);
+      box-shadow: 0 14px 40px rgba(15, 23, 42, 0.98);
+    }
+
+    .job-search-icon {
+      position: relative;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 2px solid rgba(96, 165, 250, 0.98);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.9);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0; /* hide the plain unicode icon */
+    }
+
+    .job-search-icon::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: inherit;
+      background: radial-gradient(circle at 30% 30%, rgba(248, 250, 252, 0.95), rgba(56, 189, 248, 0.2));
+    }
+
+    .job-search-icon::after {
+      content: "";
+      position: absolute;
+      width: 9px;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(120deg, rgba(96, 165, 250, 1), rgba(56, 189, 248, 1));
+      right: -4px;
+      bottom: -1px;
+      transform: rotate(40deg);
+    }
+
+    .job-search-input {
+      width: 220px;
+      max-width: 100%;
+      padding: 0.1rem 0;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: #e5e7eb;
+      font-size: 0.8rem;
+      outline: none;
+    }
+
+    .job-search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .candidate-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .candidate-metric {
+      padding: 0.16rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      font-size: 0.75rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      background: linear-gradient(120deg, rgba(56, 189, 248, 0.24), rgba(129, 140, 248, 0.35), rgba(236, 72, 153, 0.32));
+      color: #e5e7eb;
+    }
+
+    .candidate-metric.secondary {
+      background: linear-gradient(120deg, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.98));
+      color: var(--text-muted);
+    }
+
+    .candidate-metric.clickable {
+      cursor: pointer;
+    }
+
+    .candidate-metric.clickable.active {
+      border-color: rgba(250, 204, 21, 0.9);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.7);
+    }
+
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .job-card {
+      position: relative;
+      border-radius: 1.1rem;
+      border: 1px solid rgba(79, 70, 229, 0.9);
+      background:
+        radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.25), transparent 55%),
+        radial-gradient(circle at 100% 100%, rgba(236, 72, 153, 0.25), transparent 55%),
+        radial-gradient(circle at top left, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.98));
+      padding: 1rem 1.1rem 1.1rem;
+      box-shadow: 0 24px 70px rgba(15, 23, 42, 0.98);
+      overflow: hidden;
+    }
+
+    .job-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      pointer-events: none;
+    }
+
+    .job-card:hover {
+      box-shadow: 0 32px 80px rgba(15, 23, 42, 1);
+      border-color: rgba(129, 140, 248, 1);
+    }
+
+    .job-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .job-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+
+    .job-meta-line {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .status-pill {
+      font-size: 0.72rem;
+      padding: 0.15rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid rgba(34, 197, 94, 0.8);
+      background: rgba(22, 163, 74, 0.2);
+      color: #bbf7d0;
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.5);
+    }
+
+    .job-desc {
+      margin-top: 0.45rem;
+      font-size: 0.82rem;
+      color: #e5e7eb;
+      line-height: 1.4;
+      cursor: pointer;
+    }
+
+    .job-footer-row {
+      margin-top: 0.55rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .job-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .save-job-btn {
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: linear-gradient(120deg, rgba(56, 189, 248, 0.22), rgba(129, 140, 248, 0.35));
+      color: #e5e7eb;
+      padding: 0.2rem 0.7rem;
+      font-size: 0.76rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      cursor: pointer;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .save-job-btn .save-job-icon {
+      font-size: 0.8rem;
+      color: #facc15;
+    }
+
+    .save-job-btn.saved {
+      border-color: rgba(234, 179, 8, 0.95);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.7);
+    }
+
+    .job-apply {
+      margin-top: 0.7rem;
+      padding-top: 0.6rem;
+      border-top: 1px dashed rgba(51, 65, 85, 0.9);
+      display: none;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .job-apply.job-apply-visible {
+      display: flex;
+    }
+
+    .job-apply-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .job-apply-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .job-apply-input {
+      min-width: 0;
+      flex: 1 1 180px;
+      padding: 0.3rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+      font-size: 0.8rem;
+    }
+
+    .job-apply-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .job-apply-file {
+      font-size: 0.8rem;
+      color: #e5e7eb;
+    }
+
+    .job-apply-btn {
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(120deg, var(--accent), #16a34a);
+      color: #052e16;
+      padding: 0.35rem 0.9rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .job-apply-status {
+      font-size: 0.78rem;
+      margin-top: 0.1rem;
+      color: var(--text-muted);
+    }
+
+    .job-apply-status.ok {
+      color: #bbf7d0;
+    }
+
+    .job-apply-status.error {
+      color: #fecaca;
+    }
+
+    .empty,
+    .error {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .error {
+      color: #fecaca;
+    }
+
+    @keyframes candidateTitleGlow {
+      0% {
+        background-position: 0% 50%;
+        text-shadow: 0 0 12px rgba(37, 99, 235, 0.95);
+      }
+      50% {
+        background-position: 100% 50%;
+        text-shadow: 0 0 14px rgba(34, 197, 94, 0.95);
+      }
+      100% {
+        background-position: 0% 50%;
+        text-shadow: 0 0 12px rgba(234, 179, 8, 0.95);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .top-bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .job-apply-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="frame">
+      <div class="frame-inner">
+        <header class="top-bar">
+          <div>
+            <div class="top-title">Open Job Positions</div>
+            <div class="top-subtitle">These roles are posted by HR. Only open positions are shown.</div>
+          </div>
+          <div class="top-actions">
+            <div class="job-search-wrapper">
+              <span class="job-search-icon">&#128269;</span>
+              <input
+                type="text"
+                id="job-search"
+                class="job-search-input"
+                placeholder="Search jobs by title or description"
+              />
+            </div>
+            <button class="link-btn" id="logout-btn">Logout</button>
+          </div>
+        </header>
+
+        <div class="candidate-metrics">
+          <div class="candidate-metric">Open roles: <span id="metrics-open-total">0</span></div>
+          <div class="candidate-metric">Matching: <span id="metrics-showing">0</span></div>
+          <div class="candidate-metric clickable" id="metric-saved">Saved jobs: <span id="saved-count">0</span></div>
+          <div class="candidate-metric secondary">Last updated: <span id="metrics-updated-at">--</span></div>
+        </div>
+
+        <main class="card-list" id="jobs-list">
+          <div class="empty">Loading job postings...</div>
+        </main>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const jobsListEl = document.getElementById('jobs-list');
+    const jobSearchInput = document.getElementById('job-search');
+    const logoutBtn = document.getElementById('logout-btn');
+    const metricsOpenEl = document.getElementById('metrics-open-total');
+    const metricsShowingEl = document.getElementById('metrics-showing');
+    const metricsUpdatedEl = document.getElementById('metrics-updated-at');
+    const savedCountEl = document.getElementById('saved-count');
+    const savedMetricEl = document.getElementById('metric-saved');
+
+    let allOpenJobs = [];
+    let savedJobIds = new Set();
+    let showingSavedOnly = false;
+
+    const SAVED_JOBS_KEY = 'hr_candidate_saved_jobs';
+
+    function normalizeJob(apiJob) {
+      if (!apiJob) return null;
+      return {
+        id: apiJob.id,
+        title: apiJob.title,
+        location: apiJob.location || '',
+        type: apiJob.job_type || '',
+        description: apiJob.description || '',
+        status: apiJob.status || 'open',
+      };
+    }
+
+    function updateSavedJobsDisplay() {
+      if (savedCountEl) {
+        savedCountEl.textContent = String(savedJobIds.size || 0);
+      }
+    }
+
+    (function initSavedJobs() {
+      try {
+        const raw = window.localStorage ? localStorage.getItem(SAVED_JOBS_KEY) : null;
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            savedJobIds = new Set(
+              parsed
+                .map((id) => Number(id))
+                .filter((id) => Number.isFinite(id))
+            );
+          }
+        }
+      } catch (err) {
+        console.error('Error loading saved jobs from storage', err);
+      }
+      updateSavedJobsDisplay();
+    })();
+
+    function persistSavedJobs() {
+      try {
+        if (!window.localStorage) return;
+        localStorage.setItem(SAVED_JOBS_KEY, JSON.stringify(Array.from(savedJobIds)));
+      } catch (err) {
+        console.error('Error saving jobs to storage', err);
+      }
+    }
+
+    function renderJobs(openJobs, emptyMessage) {
+      if (!jobsListEl) return;
+
+      if (metricsOpenEl) {
+        metricsOpenEl.textContent = String(allOpenJobs.length || 0);
+      }
+      if (metricsShowingEl) {
+        metricsShowingEl.textContent = String((openJobs || []).length || 0);
+      }
+      updateSavedJobsDisplay();
+
+      if (!openJobs.length) {
+        const msg = emptyMessage || 'No open positions right now.';
+        jobsListEl.innerHTML = `<div class="empty">${msg}</div>`;
+        return;
+      }
+
+      jobsListEl.innerHTML = openJobs
+        .map((job) => {
+          const parts = [];
+          if (job.location) parts.push(job.location);
+          if (job.type) parts.push(job.type);
+          const metaLine = parts.join(' - ') || 'Details not specified';
+          const desc = job.description ? job.description : '';
+          const isSaved = savedJobIds && savedJobIds.has(job.id);
+          return `
+            <article class="job-card" data-job-id="${job.id}">
+              <div class="job-header">
+                <div>
+                  <div class="job-title">${job.title}</div>
+                  <div class="job-meta-line">${metaLine}</div>
+                </div>
+                <span class="status-pill">Open</span>
+              </div>
+              ${desc ? `<div class="job-desc">${desc}</div>` : ''}
+              <div class="job-footer-row">
+                <button type="button" class="save-job-btn ${isSaved ? 'saved' : ''}">
+                  <span class="save-job-icon">${isSaved ? '★' : '☆'}</span>
+                  <span class="save-job-text">${isSaved ? 'Saved' : 'Save job'}</span>
+                </button>
+                <div class="job-hint">Tap the description to open quick apply.</div>
+              </div>
+              <div class="job-apply">
+                <div class="job-apply-label">Enter your details and upload your resume to apply.</div>
+                <div class="job-apply-row">
+                  <input type="text" class="job-apply-input job-apply-name" placeholder="Your full name" />
+                  <input type="email" class="job-apply-input job-apply-email" placeholder="Your email address" />
+                </div>
+                <div class="job-apply-row">
+                  <input type="file" class="job-apply-file" accept=".pdf,.doc,.docx,.txt" />
+                  <button type="button" class="job-apply-btn">Submit application</button>
+                </div>
+                <div class="job-apply-status"></div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      wireApplyHandlers(openJobs);
+      wireSaveHandlers(openJobs);
+    }
+
+    async function loadJobs() {
+      if (!jobsListEl) return;
+      jobsListEl.innerHTML = '<div class="empty">Loading job postings...</div>';
+      try {
+        const res = await fetch('/jobs/');
+        if (!res.ok) {
+          throw new Error('Request failed');
+        }
+        const data = await res.json();
+        const allJobs = (data || []).map(normalizeJob).filter(Boolean);
+        allOpenJobs = allJobs.filter((job) => job.status !== 'closed');
+        if (metricsUpdatedEl) {
+          metricsUpdatedEl.textContent = new Date().toLocaleTimeString();
+        }
+        renderJobs(allOpenJobs);
+      } catch (err) {
+        console.error('Error loading jobs', err);
+        jobsListEl.innerHTML = '<div class="error">Unable to load job postings right now.</div>';
+      }
+    }
+
+    function wireApplyHandlers(jobs) {
+      const cards = document.querySelectorAll('.job-card');
+      cards.forEach((card) => {
+        const idAttr = card.getAttribute('data-job-id');
+        const jobId = idAttr ? Number(idAttr) : null;
+        const job = jobs.find((j) => j.id === jobId);
+        if (!job) return;
+
+        const descEl = card.querySelector('.job-desc');
+        const applyPanel = card.querySelector('.job-apply');
+        if (descEl && applyPanel) {
+          descEl.addEventListener('click', () => {
+            applyPanel.classList.toggle('job-apply-visible');
+          });
+        }
+
+        const nameInput = card.querySelector('.job-apply-name');
+        const emailInput = card.querySelector('.job-apply-email');
+        const fileInput = card.querySelector('.job-apply-file');
+        const btn = card.querySelector('.job-apply-btn');
+        const statusEl = card.querySelector('.job-apply-status');
+        if (!fileInput || !btn || !statusEl) return;
+
+        btn.addEventListener('click', async () => {
+          const name = nameInput ? nameInput.value.trim() : '';
+          const email = emailInput ? emailInput.value.trim() : '';
+          if (!name || !email) {
+            statusEl.textContent = 'Please fill in your name and email.';
+            statusEl.className = 'job-apply-status error';
+            return;
+          }
+
+          const file = fileInput.files && fileInput.files[0];
+          if (!file) {
+            statusEl.textContent = 'Please choose your resume file first.';
+            statusEl.className = 'job-apply-status error';
+            return;
+          }
+
+          const fd = new FormData();
+          fd.append('resume', file);
+          fd.append('name', name);
+          fd.append('email', email);
+
+          statusEl.textContent = 'Uploading your resume...';
+          statusEl.className = 'job-apply-status';
+
+          try {
+            const res = await fetch(`/jobs/${jobId}/apply`, { method: 'POST', body: fd });
+            if (!res.ok) {
+              const data = await res.json().catch(() => ({}));
+              const msg = data.detail || 'Upload failed.';
+              throw new Error(msg);
+            }
+            // No score or percentage shown here; just confirm upload.
+            statusEl.textContent = 'Resume uploaded successfully.';
+            statusEl.className = 'job-apply-status ok';
+          } catch (err) {
+            console.error('Error uploading resume', err);
+            statusEl.textContent = 'Could not upload resume. Please try again.';
+            statusEl.className = 'job-apply-status error';
+          }
+        });
+      });
+    }
+
+    function wireSaveHandlers(jobs) {
+      const cards = document.querySelectorAll('.job-card');
+      cards.forEach((card) => {
+        const idAttr = card.getAttribute('data-job-id');
+        const jobId = idAttr ? Number(idAttr) : null;
+        if (!jobId) return;
+
+        const job = jobs.find((j) => j.id === jobId);
+        if (!job) return;
+
+        const btn = card.querySelector('.save-job-btn');
+        if (!btn) return;
+
+        const iconEl = btn.querySelector('.save-job-icon');
+        const textEl = btn.querySelector('.save-job-text');
+
+        const refreshState = () => {
+          const isSaved = savedJobIds.has(jobId);
+          btn.classList.toggle('saved', isSaved);
+          if (iconEl) iconEl.textContent = isSaved ? '★' : '☆';
+          if (textEl) textEl.textContent = isSaved ? 'Saved' : 'Save job';
+        };
+
+        refreshState();
+
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (savedJobIds.has(jobId)) {
+            savedJobIds.delete(jobId);
+          } else {
+            savedJobIds.add(jobId);
+          }
+          persistSavedJobs();
+          updateSavedJobsDisplay();
+          refreshState();
+        });
+      });
+    }
+
+    if (jobSearchInput) {
+      jobSearchInput.addEventListener('input', () => {
+        const term = jobSearchInput.value.trim().toLowerCase();
+        // typing in search always shows all (not just saved)
+        showingSavedOnly = false;
+        if (savedMetricEl) savedMetricEl.classList.remove('active');
+
+        if (!term) {
+          renderJobs(allOpenJobs);
+          return;
+        }
+
+        const filtered = allOpenJobs.filter((job) => {
+          const title = (job.title || '').toLowerCase();
+          const desc = (job.description || '').toLowerCase();
+          return title.includes(term) || desc.includes(term);
+        });
+
+        renderJobs(filtered, 'No results found.');
+      });
+    }
+
+    if (savedMetricEl) {
+      savedMetricEl.addEventListener('click', () => {
+        if (!allOpenJobs.length) {
+          renderJobs([], 'No open positions right now.');
+          return;
+        }
+
+        const savedList = allOpenJobs.filter((job) => savedJobIds.has(job.id));
+
+        if (!showingSavedOnly) {
+          showingSavedOnly = true;
+          savedMetricEl.classList.add('active');
+          if (jobSearchInput) jobSearchInput.value = '';
+          renderJobs(
+            savedList,
+            savedList.length ? undefined : 'No saved jobs yet. Tap the star on a job to save it.'
+          );
+        } else {
+          showingSavedOnly = false;
+          savedMetricEl.classList.remove('active');
+          renderJobs(allOpenJobs);
+        }
+      });
+    }
+
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        try {
+          await fetch('/auth/logout', { method: 'POST' });
+        } catch (err) {
+          console.error('Error during logout', err);
+        }
+        window.location.href = '/login';
+      });
+    }
+
+    loadJobs();
+  </script>
+</body>
+</html>
