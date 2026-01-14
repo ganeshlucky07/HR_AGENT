@@ -1,7 +1,7 @@
 import os
-import smtplib
-from email.message import EmailMessage
 from typing import Dict
+
+import requests
 
 
 _SMTP_CONFIG_OVERRIDE: Dict[str, object] | None = None
@@ -60,23 +60,35 @@ def _load_smtp_config() -> Dict[str, object]:
 
 def send_email_smtp(to_email: str, subject: str, body: str) -> Dict[str, object]:
     """Send an email using basic SMTP settings from environment variables."""
-    try:
-        cfg = _load_smtp_config()
-    except RuntimeError as exc:
-        return {"success": False, "message": str(exc)}
+    api_key = os.getenv("RESEND_API_KEY")
+    if not api_key:
+        return {
+            "success": False,
+            "message": "RESEND_API_KEY environment variable is not configured on the server.",
+        }
 
-    msg = EmailMessage()
-    msg["From"] = cfg["username"]
-    msg["To"] = to_email
-    msg["Subject"] = subject
-    msg.set_content(body)
+    from_email = (
+        os.getenv("HR_EMAIL_FROM")
+        or os.getenv("RESEND_FROM_EMAIL")
+        or "onboarding@resend.dev"
+    )
 
     try:
-        with smtplib.SMTP(cfg["host"], cfg["port"], timeout=10) as server:
-            if cfg["use_tls"]:
-                server.starttls()
-            server.login(cfg["username"], cfg["password"])
-            server.send_message(msg)
+        response = requests.post(
+            "https://api.resend.com/emails",
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+            },
+            json={
+                "from": from_email,
+                "to": [to_email],
+                "subject": subject,
+                "text": body,
+            },
+            timeout=10,
+        )
+        response.raise_for_status()
     except Exception as exc:  # noqa: BLE001
         return {"success": False, "message": f"Failed to send email: {exc}"}
 

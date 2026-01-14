@@ -7,3 +7,4 @@ faiss-cpu
 numpy
 python-multipart
 email-validator
+requests
