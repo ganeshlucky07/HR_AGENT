@@ -67,9 +67,11 @@ def send_email_smtp(to_email: str, subject: str, body: str) -> Dict[str, object]
             "message": "RESEND_API_KEY environment variable is not configured on the server.",
         }
 
+    # Prefer the explicit Resend sender, then fall back to any legacy HR_EMAIL_FROM,
+    # then finally to the Resend dev sender for quick testing.
     from_email = (
-        os.getenv("HR_EMAIL_FROM")
-        or os.getenv("RESEND_FROM_EMAIL")
+        os.getenv("RESEND_FROM_EMAIL")
+        or os.getenv("HR_EMAIL_FROM")
         or "onboarding@resend.dev"
     )
 
@@ -90,6 +92,19 @@ def send_email_smtp(to_email: str, subject: str, body: str) -> Dict[str, object]
         )
         response.raise_for_status()
     except Exception as exc:  # noqa: BLE001
-        return {"success": False, "message": f"Failed to send email: {exc}"}
+        # Try to extract a helpful error message from Resend's JSON response.
+        extra = ""
+        try:
+            data = response.json()
+            if isinstance(data, dict) and "error" in data:
+                err = data["error"]
+                if isinstance(err, dict):
+                    detail = err.get("message") or err.get("name") or str(err)
+                else:
+                    detail = str(err)
+                extra = f" | Resend: {detail}"
+        except Exception:  # noqa: BLE001
+            pass
+        return {"success": False, "message": f"Failed to send email: {exc}{extra}"}
 
     return {"success": True, "message": "Email sent successfully."}
