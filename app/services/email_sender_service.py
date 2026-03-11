@@ -71,7 +71,11 @@ def send_email_smtp(
     body: str,
     user_smtp_config: Dict[str, object] | None = None,
 ) -> Dict[str, object]:
-    """Send an email using SMTP settings from user config or environment variables."""
+    """Send an email using SMTP settings from user config or environment variables.
+    
+    If SMTP fails due to network restrictions (e.g., Render free tier blocks port 587),
+    falls back to Resend API which uses HTTPS (port 443) and is not blocked.
+    """
     
     # Use user-specific SMTP config if provided, otherwise fall back to env vars
     if user_smtp_config:
@@ -134,12 +138,76 @@ def send_email_smtp(
         logger.info(f"Email sent successfully to {to_email}")
         return {"success": True, "message": "Email sent successfully."}
 
-    except smtplib.SMTPAuthenticationError as e:
-        logger.error(f"SMTP Authentication failed: {e}")
-        return {"success": False, "message": f"Authentication failed. Check SMTP_USERNAME and SMTP_PASSWORD. Error: {e}"}
-    except smtplib.SMTPException as e:
-        logger.error(f"SMTP error: {e}")
+    except (smtplib.SMTPException, OSError) as e:
+        error_msg = str(e)
+        logger.warning(f"SMTP failed ({error_msg}), attempting Resend API fallback...")
+        
+        # Check if this is a network error (common on Render free tier)
+        is_network_error = any(err in error_msg.lower() for err in [
+            "network is unreachable", "errno 101", "connection refused",
+            "no route to host", "timed out"
+        ])
+        
+        if is_network_error:
+            logger.info("Network error detected - falling back to Resend API (uses HTTPS, not blocked)")
+            return _send_email_resend(to_email, subject, body, from_email)
+        
+        # Not a network error, return SMTP error
+        if isinstance(e, smtplib.SMTPAuthenticationError):
+            return {"success": False, "message": f"Authentication failed. Check SMTP_USERNAME and SMTP_PASSWORD. Error: {e}"}
         return {"success": False, "message": f"SMTP error: {e}"}
     except Exception as e:
-        logger.error(f"Failed to send email: {e}")
+        logger.error(f"Failed to send email via SMTP: {e}")
         return {"success": False, "message": f"Failed to send email: {e}"}
+
+
+def _send_email_resend(to_email: str, subject: str, body: str, from_email: str | None = None) -> Dict[str, object]:
+    """Fallback to Resend API when SMTP is blocked (uses HTTPS, not restricted)."""
+    api_key = os.getenv("RESEND_API_KEY")
+    if not api_key:
+        logger.error("RESEND_API_KEY not configured - cannot send email")
+        return {
+            "success": False,
+            "message": "SMTP blocked by network (Render free tier). Please add RESEND_API_KEY to Render environment variables for email fallback.",
+        }
+    
+    # Use configured from_email or fall back to onboarding@resend.dev (Resend's default)
+    sender = from_email or os.getenv("RESEND_FROM_EMAIL", "onboarding@resend.dev")
+    
+    try:
+        response = requests.post(
+            "https://api.resend.com/emails",
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+            },
+            json={
+                "from": sender,
+                "to": [to_email],
+                "subject": subject,
+                "text": body,
+            },
+            timeout=30,
+        )
+        response.raise_for_status()
+        
+        result = response.json()
+        logger.info(f"Email sent successfully via Resend API to {to_email}, id={result.get('id')}")
+        return {
+            "success": True,
+            "message": f"Email sent successfully via Resend API (fallback from blocked SMTP). Email ID: {result.get('id')}",
+        }
+    except requests.exceptions.HTTPError as e:
+        logger.error(f"Resend API HTTP error: {e.response.text if e.response else e}")
+        if e.response and e.response.status_code == 403:
+            return {
+                "success": False,
+                "message": "Resend API: Domain not verified or recipient not allowed. On free tier, you can only send to your own verified email or use onboarding@resend.dev as sender.",
+            }
+        return {
+            "success": False,
+            "message": f"Resend API error: {e.response.text if e.response else str(e)}",
+        }
+    except Exception as e:
+        logger.error(f"Resend API error: {e}")
+        return {"success": False, "message": f"Failed to send email via Resend API: {e}"}
