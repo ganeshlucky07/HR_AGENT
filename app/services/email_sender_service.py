@@ -65,31 +65,53 @@ def _load_smtp_config() -> Dict[str, object]:
     }
 
 
-def send_email_smtp(to_email: str, subject: str, body: str) -> Dict[str, object]:
-    """Send an email using SMTP settings from environment variables."""
-    host = os.getenv("SMTP_HOST")
-    port_str = os.getenv("SMTP_PORT")
-    username = os.getenv("SMTP_USERNAME")
-    password = os.getenv("SMTP_PASSWORD")
-    from_email = os.getenv("SMTP_FROM_EMAIL", username)
-    use_tls_raw = os.getenv("SMTP_USE_TLS", "true").lower()
-    use_tls = use_tls_raw in {"1", "true", "yes", "y"}
+def send_email_smtp(
+    to_email: str,
+    subject: str,
+    body: str,
+    user_smtp_config: Dict[str, object] | None = None,
+) -> Dict[str, object]:
+    """Send an email using SMTP settings from user config or environment variables."""
+    
+    # Use user-specific SMTP config if provided, otherwise fall back to env vars
+    if user_smtp_config:
+        host = user_smtp_config.get("host")
+        port = user_smtp_config.get("port")
+        username = user_smtp_config.get("username")
+        password = user_smtp_config.get("password")
+        from_email = user_smtp_config.get("from_email", username)
+        use_tls = user_smtp_config.get("use_tls", True)
+        config_source = "user"
+    else:
+        host = os.getenv("SMTP_HOST")
+        port_str = os.getenv("SMTP_PORT")
+        username = os.getenv("SMTP_USERNAME")
+        password = os.getenv("SMTP_PASSWORD")
+        from_email = os.getenv("SMTP_FROM_EMAIL", username)
+        use_tls_raw = os.getenv("SMTP_USE_TLS", "true").lower()
+        use_tls = use_tls_raw in {"1", "true", "yes", "y"}
+        config_source = "env"
+        
+        try:
+            port = int(port_str) if port_str else None
+        except ValueError:
+            port = None
 
-    logger.info(f"Attempting to send email to {to_email} from {from_email}")
-    logger.debug(f"SMTP configured: host={host}, port={port_str}, user={username}")
+    logger.info(f"Attempting to send email to {to_email} from {from_email} (using {config_source} config)")
+    logger.debug(f"SMTP configured: host={host}, port={port}, user={username}")
 
-    if not all([host, port_str, username, password]):
+    if not all([host, port, username, password]):
         logger.error("SMTP settings are not fully configured")
-        return {
-            "success": False,
-            "message": "SMTP settings are not configured. Please set SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD in Render Dashboard.",
-        }
-
-    try:
-        port = int(port_str)
-    except ValueError:
-        logger.error("SMTP_PORT must be an integer")
-        return {"success": False, "message": "SMTP_PORT must be an integer."}
+        if config_source == "user":
+            return {
+                "success": False,
+                "message": "Your SMTP settings are incomplete. Please configure your email settings in your profile.",
+            }
+        else:
+            return {
+                "success": False,
+                "message": "SMTP settings are not configured. Please set SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD in Render Dashboard or configure your personal email settings.",
+            }
 
     try:
         msg = MIMEMultipart()
