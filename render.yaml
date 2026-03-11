@@ -8,7 +8,15 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.11
-      - key: SENDGRID_API_KEY
-        sync: false  # Get from https://sendgrid.com → API Keys
-      - key: SENDGRID_FROM_EMAIL
-        sync: false  # Any email (e.g., noreply@yourapp.com)
+      - key: SMTP_HOST
+        sync: false  # e.g., smtp.gmail.com or smtp.sendgrid.net
+      - key: SMTP_PORT
+        sync: false  # e.g., 587 (TLS) or 465 (SSL)
+      - key: SMTP_USERNAME
+        sync: false  # e.g., your-email@gmail.com or apikey (SendGrid)
+      - key: SMTP_PASSWORD
+        sync: false  # e.g., Gmail App Password or SendGrid API Key
+      - key: SMTP_FROM_EMAIL
+        sync: false  # e.g., noreply@yourdomain.com
+      - key: SMTP_USE_TLS
+        value: "true"
