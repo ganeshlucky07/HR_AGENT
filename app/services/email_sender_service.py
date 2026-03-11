@@ -1,8 +1,11 @@
+import logging
 import os
 from typing import Dict
 
 import requests
 
+
+logger = logging.getLogger(__name__)
 
 _SMTP_CONFIG_OVERRIDE: Dict[str, object] | None = None
 
@@ -61,19 +64,21 @@ def _load_smtp_config() -> Dict[str, object]:
 def send_email_smtp(to_email: str, subject: str, body: str) -> Dict[str, object]:
     """Send an email using basic SMTP settings from environment variables."""
     api_key = os.getenv("RESEND_API_KEY")
-    if not api_key:
-        return {
-            "success": False,
-            "message": "RESEND_API_KEY environment variable is not configured on the server.",
-        }
-
-    # Prefer the explicit Resend sender, then fall back to any legacy HR_EMAIL_FROM,
-    # then finally to the Resend dev sender for quick testing.
     from_email = (
         os.getenv("RESEND_FROM_EMAIL")
         or os.getenv("HR_EMAIL_FROM")
         or "onboarding@resend.dev"
     )
+
+    logger.info(f"Attempting to send email to {to_email} from {from_email}")
+    logger.debug(f"API key present: {bool(api_key)}")
+
+    if not api_key:
+        logger.error("RESEND_API_KEY environment variable is not configured")
+        return {
+            "success": False,
+            "message": "RESEND_API_KEY environment variable is not configured on the server. Please add it in Render Dashboard.",
+        }
 
     try:
         response = requests.post(
@@ -91,6 +96,7 @@ def send_email_smtp(to_email: str, subject: str, body: str) -> Dict[str, object]
             timeout=10,
         )
         response.raise_for_status()
+        logger.info(f"Email sent successfully to {to_email}")
     except Exception as exc:  # noqa: BLE001
         # Try to extract a helpful error message from Resend's JSON response.
         extra = ""
@@ -105,6 +111,7 @@ def send_email_smtp(to_email: str, subject: str, body: str) -> Dict[str, object]
                 extra = f" | Resend: {detail}"
         except Exception:  # noqa: BLE001
             pass
+        logger.error(f"Failed to send email to {to_email}: {exc}{extra}")
         return {"success": False, "message": f"Failed to send email: {exc}{extra}"}
 
     return {"success": True, "message": "Email sent successfully."}
