@@ -21,8 +21,11 @@ services:
         sync: false  # e.g., noreply@yourdomain.com
       - key: SMTP_USE_TLS
         value: "true"
-      # Resend API fallback (REQUIRED for Render free tier - SMTP ports are blocked)
-      - key: RESEND_API_KEY
-        sync: false  # Get from https://resend.com/api-keys (starts with re_)
-      - key: RESEND_FROM_EMAIL
-        sync: false  # Use onboarding@resend.dev for testing, or your verified domain
+      # Brevo API fallback (REQUIRED for Render free tier - SMTP ports are blocked)
+      # Get free API key at https://www.brevo.com (300 emails/day free)
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_FROM_EMAIL
+        sync: false
+      - key: BREVO_FROM_NAME
+        value: "HR Agent"

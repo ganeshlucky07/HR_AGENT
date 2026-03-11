@@ -149,8 +149,8 @@ def send_email_smtp(
         ])
         
         if is_network_error:
-            logger.info("Network error detected - falling back to Resend API (uses HTTPS, not blocked)")
-            return _send_email_resend(to_email, subject, body, from_email)
+            logger.info("Network error detected - falling back to Brevo API (uses HTTPS, not blocked)")
+            return _send_email_brevo(to_email, subject, body, from_email)
         
         # Not a network error, return SMTP error
         if isinstance(e, smtplib.SMTPAuthenticationError):
@@ -161,53 +161,49 @@ def send_email_smtp(
         return {"success": False, "message": f"Failed to send email: {e}"}
 
 
-def _send_email_resend(to_email: str, subject: str, body: str, from_email: str | None = None) -> Dict[str, object]:
-    """Fallback to Resend API when SMTP is blocked (uses HTTPS, not restricted)."""
-    api_key = os.getenv("RESEND_API_KEY")
+def _send_email_brevo(to_email: str, subject: str, body: str, from_email: str | None = None) -> Dict[str, object]:
+    """Fallback to Brevo API when SMTP is blocked (uses HTTPS, not restricted)."""
+    api_key = os.getenv("BREVO_API_KEY")
     if not api_key:
-        logger.error("RESEND_API_KEY not configured - cannot send email")
+        logger.error("BREVO_API_KEY not configured - cannot send email")
         return {
             "success": False,
-            "message": "SMTP blocked by network (Render free tier). Please add RESEND_API_KEY to Render environment variables for email fallback.",
+            "message": "SMTP blocked by network (Render free tier). Please add BREVO_API_KEY to Render environment variables for email fallback. Get free key at brevo.com",
         }
     
-    # Use configured from_email or fall back to onboarding@resend.dev (Resend's default)
-    sender = from_email or os.getenv("RESEND_FROM_EMAIL", "onboarding@resend.dev")
+    # Use configured from_email or default
+    sender = from_email or os.getenv("BREVO_FROM_EMAIL", "noreply@example.com")
+    sender_name = os.getenv("BREVO_FROM_NAME", "HR Agent")
     
     try:
         response = requests.post(
-            "https://api.resend.com/emails",
+            "https://api.brevo.com/v3/smtp/email",
             headers={
-                "Authorization": f"Bearer {api_key}",
+                "api-key": api_key,
                 "Content-Type": "application/json",
             },
             json={
-                "from": sender,
-                "to": [to_email],
+                "sender": {"email": sender, "name": sender_name},
+                "to": [{"email": to_email}],
                 "subject": subject,
-                "text": body,
+                "textContent": body,
             },
             timeout=30,
         )
         response.raise_for_status()
         
         result = response.json()
-        logger.info(f"Email sent successfully via Resend API to {to_email}, id={result.get('id')}")
+        logger.info(f"Email sent successfully via Brevo API to {to_email}, messageId={result.get('messageId')}")
         return {
             "success": True,
-            "message": f"Email sent successfully via Resend API (fallback from blocked SMTP). Email ID: {result.get('id')}",
+            "message": f"Email sent successfully via Brevo API (fallback from blocked SMTP).",
         }
     except requests.exceptions.HTTPError as e:
-        logger.error(f"Resend API HTTP error: {e.response.text if e.response else e}")
-        if e.response and e.response.status_code == 403:
-            return {
-                "success": False,
-                "message": "Resend API: Domain not verified or recipient not allowed. On free tier, you can only send to your own verified email or use onboarding@resend.dev as sender.",
-            }
+        logger.error(f"Brevo API HTTP error: {e.response.text if e.response else e}")
         return {
             "success": False,
-            "message": f"Resend API error: {e.response.text if e.response else str(e)}",
+            "message": f"Brevo API error: {e.response.text if e.response else str(e)}",
         }
     except Exception as e:
-        logger.error(f"Resend API error: {e}")
-        return {"success": False, "message": f"Failed to send email via Resend API: {e}"}
+        logger.error(f"Brevo API error: {e}")
+        return {"success": False, "message": f"Failed to send email via Brevo API: {e}"}
