@@ -41,7 +41,7 @@ class InterviewRead(InterviewBase):
     created_at: datetime
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 
 class InterviewWithEmailResponse(InterviewRead):
@@ -130,7 +130,7 @@ class JobPostingRead(JobPostingBase):
     applications_count: int = 0
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 
 class JobApplicationRead(BaseModel):
@@ -141,7 +141,7 @@ class JobApplicationRead(BaseModel):
     created_at: datetime
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 
 class CandidateShortlistRead(BaseModel):
@@ -174,7 +174,7 @@ class UserRead(UserBase):
     created_at: datetime
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 
 class ForgotPasswordRequest(BaseModel):
